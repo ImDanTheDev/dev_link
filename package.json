@@ -1,0 +1,23 @@
+{
+  "name": "dev_link",
+  "scripts": {
+    "dev": "bun run --hot src/index.ts",
+    "migrate": "source .env && DATABASE_URL=postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@localhost:${POSTGRES_PORT}/${POSTGRES_DB} node-pg-migrate -j ts",
+    "migrate:up": "bun migrate up",
+    "migrate:down": "bun migrate down"
+  },
+  "dependencies": {
+    "@hono/swagger-ui": "^0.5.2",
+    "@hono/zod-openapi": "^1.0.2",
+    "@hono/zod-validator": "^0.7.2",
+    "config": "^4.1.0",
+    "hono": "^4.8.10",
+    "pg": "^8.16.3"
+  },
+  "devDependencies": {
+    "@dotenvx/dotenvx": "^1.48.4",
+    "@types/bun": "latest",
+    "@types/pg": "^8.15.5",
+    "node-pg-migrate": "^8.0.3"
+  }
+}

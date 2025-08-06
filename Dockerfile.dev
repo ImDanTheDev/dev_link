@@ -1,0 +1,12 @@
+FROM oven/bun:1
+
+WORKDIR /cache
+COPY package.json .
+RUN --mount=type=cache,id=bun-dev,target=~/.bun/install/cache bun install
+
+WORKDIR /dev_link_api
+ENV PATH="/dev_link_api/node_modules/.bin:$PATH"
+
+COPY . .
+
+EXPOSE 3000

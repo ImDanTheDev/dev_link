@@ -1,0 +1,48 @@
+services:
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    container_name: dev_link_postgres
+    ports:
+      - '${POSTGRES_PORT}:5432'
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  dev_link_api:
+    container_name: dev_link_api
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    restart: unless-stopped
+    ports:
+      - '3000:3000'
+    depends_on:
+      - postgres
+    env_file:
+      - .env
+    volumes:
+      - ./node_modules:/dev_link_api/node_modules
+      - type: bind
+        source: ${PWD}/bun.lock
+        target: /dev_link_api/bun.lock
+    develop:
+      watch:
+        - action: sync
+          path: ./src
+          target: /dev_link_api/src
+        - action: rebuild
+          path: package.json
+        - action: sync+restart
+          path: tsconfig.json
+          target: /dev_link_api/tsconfig.json
+    command: >
+      bash -c "cp -rfu /cache/node_modules/. /dev_link_api/node_modules/ &&
+      cp /cache/bun.lock /dev_link_api/bun.lock && 
+      bun dev"
+
+volumes:
+  pgdata:
